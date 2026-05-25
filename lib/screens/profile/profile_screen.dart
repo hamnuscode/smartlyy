@@ -42,7 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(width: 10),
                 Text('Profile', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.4)),
                 const Spacer(),
-                Image.asset('assets/images/IconLogo.png', width: 26, height: 26, fit: BoxFit.contain),
+                Image.asset('assets/images/IconLogo.png', width: 34, height: 34, fit: BoxFit.contain),
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => widget.onNav('notifications'),

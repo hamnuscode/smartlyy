@@ -84,7 +84,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             padding: EdgeInsets.fromLTRB(20, top + 10, 20, 12),
             child: Row(
               children: [
-                Image.asset('assets/images/IconLogo.png', width: 28, height: 28, fit: BoxFit.contain),
+                Image.asset('assets/images/IconLogo.png', width: 34, height: 34, fit: BoxFit.contain),
                 const SizedBox(width: 8),
                 Text('Insights', style: GoogleFonts.dmSans(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.5)),
                 const Spacer(),

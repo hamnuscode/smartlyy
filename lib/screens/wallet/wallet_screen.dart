@@ -78,7 +78,7 @@ class _WalletScreenState extends State<WalletScreen> {
             padding: EdgeInsets.fromLTRB(16, top + 8, 16, 10),
             child: Row(
               children: [
-                Image.asset('assets/images/IconLogo.png', width: 28, height: 28, fit: BoxFit.contain),
+                Image.asset('assets/images/IconLogo.png', width: 34, height: 34, fit: BoxFit.contain),
                 const SizedBox(width: 8),
                 Text('Wallet', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.4)),
                 const Spacer(),
@@ -109,69 +109,101 @@ class _WalletScreenState extends State<WalletScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Active currency card
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [c['color1'] as Color, c['color2'] as Color],
+                  // Active currency card — premium dark design
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeOutCubic,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F0F0F),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.45), blurRadius: 24, offset: const Offset(0, 10)),
+                          BoxShadow(color: (c['color1'] as Color).withOpacity(0.25), blurRadius: 32, offset: const Offset(0, 8)),
+                        ],
                       ),
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [BoxShadow(color: (c['color1'] as Color).withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 8))],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(c['name'] as String, style: GoogleFonts.dmSans(fontSize: 12, color: Colors.white.withOpacity(0.8), fontWeight: FontWeight.w600)),
-                            GestureDetector(
-                              onTap: () => setState(() => _hidden = !_hidden),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(7)),
-                                child: Text(_hidden ? 'Show' : 'Hide', style: GoogleFonts.dmSans(fontSize: 11, color: Colors.white.withOpacity(0.8))),
+                      child: Stack(
+                        children: [
+                          // Diagonal texture
+                          Positioned.fill(child: CustomPaint(painter: _WalletCardTexturePainter())),
+                          // Colored glow bottom
+                          Positioned(
+                            bottom: 0, left: 0, right: 0,
+                            child: Container(
+                              height: 60,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Colors.transparent, (c['color1'] as Color).withOpacity(0.3)],
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        AnimatedCrossFade(
-                          duration: const Duration(milliseconds: 200),
-                          crossFadeState: _hidden ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                          firstChild: Text('${c['symbol']} ••••••', style: GoogleFonts.dmSans(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.8)),
-                          secondChild: Text('${c['symbol']} ${c['amount']}', style: GoogleFonts.dmSans(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.8)),
-                        ),
-                        if ((c['rate'] as String).isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Row(children: [
-                            Text(c['rate'] as String, style: GoogleFonts.dmSans(fontSize: 11, color: Colors.white.withOpacity(0.65))),
-                            if ((c['change'] as String).isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(5)),
-                                child: Text(c['change'] as String, style: GoogleFonts.dmSans(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white)),
-                              ),
-                            ],
-                          ]),
+                          ),
+                          Positioned(
+                            bottom: 0, left: 0, right: 0,
+                            child: Container(height: 2, color: (c['color1'] as Color).withOpacity(0.7)),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                  Row(children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
+                                      child: Image.asset('assets/images/Logo2.png', height: 16, fit: BoxFit.contain),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(c['name'] as String, style: GoogleFonts.dmSans(fontSize: 12, color: Colors.white.withOpacity(0.65), fontWeight: FontWeight.w600)),
+                                  ]),
+                                  GestureDetector(
+                                    onTap: () => setState(() => _hidden = !_hidden),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                      decoration: BoxDecoration(color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(7)),
+                                      child: Text(_hidden ? 'Show' : 'Hide', style: GoogleFonts.dmSans(fontSize: 11, color: Colors.white.withOpacity(0.8))),
+                                    ),
+                                  ),
+                                ]),
+                                const SizedBox(height: 10),
+                                AnimatedCrossFade(
+                                  duration: const Duration(milliseconds: 200),
+                                  crossFadeState: _hidden ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+                                  firstChild: Text('${c['symbol']} ••••••', style: GoogleFonts.dmSans(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.8)),
+                                  secondChild: Text('${c['symbol']} ${c['amount']}', style: GoogleFonts.dmSans(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.8)),
+                                ),
+                                if ((c['rate'] as String).isNotEmpty) ...[
+                                  const SizedBox(height: 3),
+                                  Row(children: [
+                                    Text(c['rate'] as String, style: GoogleFonts.dmSans(fontSize: 11, color: Colors.white.withOpacity(0.55))),
+                                    if ((c['change'] as String).isNotEmpty) ...[
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(5)),
+                                        child: Text(c['change'] as String, style: GoogleFonts.dmSans(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white)),
+                                      ),
+                                    ],
+                                  ]),
+                                ],
+                                const SizedBox(height: 14),
+                                Row(
+                                  children: [
+                                    Expanded(child: _cardBtn('Add Money', Icons.add_rounded, Colors.white, c['color1'] as Color, () => _showAddMoney())),
+                                    const SizedBox(width: 8),
+                                    Expanded(child: _cardBtn('Send', Icons.arrow_upward_rounded, Colors.white.withOpacity(0.12), Colors.white, () => widget.onNav('send'))),
+                                    const SizedBox(width: 8),
+                                    Expanded(child: _cardBtn('Convert', Icons.swap_horiz_rounded, Colors.white.withOpacity(0.12), Colors.white, () => _showConvert())),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(child: _cardBtn('Add Money', Icons.add_rounded, Colors.white, c['color1'] as Color, () => _showAddMoney())),
-                            const SizedBox(width: 8),
-                            Expanded(child: _cardBtn('Send', Icons.arrow_upward_rounded, Colors.white.withOpacity(0.15), Colors.white, () => widget.onNav('send'))),
-                            const SizedBox(width: 8),
-                            Expanded(child: _cardBtn('Convert', Icons.swap_horiz_rounded, Colors.white.withOpacity(0.15), Colors.white, () => _showConvert())),
-                          ],
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -629,4 +661,23 @@ class _ConvertSheetState extends State<_ConvertSheet> {
       ),
     ]);
   }
+}
+
+class _WalletCardTexturePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withOpacity(0.03)
+      ..strokeWidth = 1.0
+      ..style = PaintingStyle.stroke;
+    const spacing = 14.0;
+    final total = (size.width + size.height) / spacing;
+    for (int i = 0; i < total.ceil(); i++) {
+      final x = i * spacing;
+      canvas.drawLine(Offset(x, 0), Offset(x - size.height, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter _) => false;
 }

@@ -40,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.fromLTRB(16, topPad + 8, 16, 10),
             child: Row(
               children: [
-                Image.asset('assets/images/Logo2.png', height: 28, fit: BoxFit.contain),
+                Image.asset('assets/images/Logo2.png', height: 38, fit: BoxFit.contain),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => widget.onNav('notifications'),
@@ -106,24 +106,39 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildBalanceCard() {
-    return Container(
-      padding: const EdgeInsets.all(18),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment(-0.5, -1),
-          end: Alignment(0.5, 1),
-          colors: [AppColors.teal, AppColors.tealDark],
-        ),
+        color: const Color(0xFF0F0F0F),
         borderRadius: BorderRadius.circular(22),
-        boxShadow: AppColors.shadowTeal,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.45), blurRadius: 24, offset: const Offset(0, 10)),
+          BoxShadow(color: AppColors.teal.withOpacity(0.2), blurRadius: 32, offset: const Offset(0, 6)),
+        ],
       ),
       child: Stack(
         children: [
+          // Diagonal texture
+          Positioned.fill(child: CustomPaint(painter: _BalanceCardTexturePainter())),
+          // Teal glow — bottom
           Positioned(
-            top: -40, right: -40,
-            child: Container(width: 140, height: 140, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.05))),
+            bottom: 0, left: 0, right: 0,
+            child: Container(
+              height: 70,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, AppColors.teal.withOpacity(0.25)],
+                ),
+              ),
+            ),
           ),
-          Column(
+          Positioned(bottom: 0, left: 0, right: 0, child: Container(height: 2, color: AppColors.teal.withOpacity(0.5))),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -197,10 +212,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ],
-          ),
-        ],
-      ),
-    );
+          ),        // Column
+        ),          // Padding
+        ],          // Stack children
+      ),            // Stack
+      ),            // Container
+    );              // ClipRRect
   }
 
   Widget _buildQuickActions() {
@@ -857,6 +874,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+class _BalanceCardTexturePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withOpacity(0.03)
+      ..strokeWidth = 1.0
+      ..style = PaintingStyle.stroke;
+    const spacing = 14.0;
+    final total = (size.width + size.height) / spacing;
+    for (int i = 0; i < total.ceil(); i++) {
+      final x = i * spacing;
+      canvas.drawLine(Offset(x, 0), Offset(x - size.height, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter _) => false;
+}
+
 class _QrPainter extends CustomPainter {
   // Hardcoded 21×21 QR matrix for "@hamza.smartlyy" (Version 1 style mock)
   static const _data = [
@@ -953,15 +989,16 @@ class _ConvertSheetState extends State<_ConvertSheet> {
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: _picker('From', _from, _currencies.where((c) => c != _to).toList(), (v) => setState(() => _from = v))),
-            Padding(
-              padding: const EdgeInsets.only(top: 18),
-              child: GestureDetector(
-                onTap: () => setState(() { final t = _from; _from = _to == 'PKR' ? 'GBP' : _to; _to = t; }),
-                child: Container(margin: const EdgeInsets.symmetric(horizontal: 8), padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: AppColors.tealBg, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.swap_horiz_rounded, color: AppColors.teal, size: 18)),
-              ),
+            Expanded(child: _currencyBtn('From', _from, () => _pickCurrency(context, _currencies.where((c) => c != _to).toList(), (v) => setState(() => _from = v)))),
+            GestureDetector(
+              onTap: () => setState(() {
+                final t = _from;
+                _from = _currencies.contains(_to) && _to != _from ? _to : _currencies.first;
+                _to = t;
+              }),
+              child: Container(margin: const EdgeInsets.symmetric(horizontal: 10), padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: AppColors.tealBg, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.swap_horiz_rounded, color: AppColors.teal, size: 18)),
             ),
-            Expanded(child: _picker('To', _to, _currencies.where((c) => c != _from).toList(), (v) => setState(() => _to = v))),
+            Expanded(child: _currencyBtn('To', _to, () => _pickCurrency(context, _currencies.where((c) => c != _from).toList(), (v) => setState(() => _to = v)))),
           ]),
           const SizedBox(height: 12),
           TextField(
@@ -1004,23 +1041,82 @@ class _ConvertSheetState extends State<_ConvertSheet> {
     );
   }
 
-  Widget _picker(String label, String value, List<String> opts, ValueChanged<String> onChange) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: GoogleFonts.dmSans(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.grey3, letterSpacing: 0.3)),
-      const SizedBox(height: 5),
-      DropdownButtonFormField<String>(
-        value: opts.contains(value) ? value : opts.first,
-        onChanged: (v) { if (v != null) onChange(v); },
-        style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.black),
-        decoration: InputDecoration(
-          filled: true, fillColor: AppColors.grey6,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.grey4, width: 1.5)),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.grey4, width: 1.5)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.teal, width: 1.5)),
-        ),
-        items: opts.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+  static const _currencyFlags = {
+    'GBP': '🇬🇧', 'USD': '🇺🇸', 'EUR': '🇪🇺',
+    'AED': '🇦🇪', 'SAR': '🇸🇦', 'PKR': '🇵🇰',
+  };
+
+  Widget _currencyBtn(String label, String value, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: GoogleFonts.dmSans(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.grey3, letterSpacing: 0.3)),
+          const SizedBox(height: 5),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(
+              color: AppColors.grey6,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.grey4, width: 1.5),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(children: [
+                  Text(_currencyFlags[value] ?? '🌐', style: const TextStyle(fontSize: 16)),
+                  const SizedBox(width: 8),
+                  Text(value, style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.black)),
+                ]),
+                const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.grey3),
+              ],
+            ),
+          ),
+        ],
       ),
-    ]);
+    );
+  }
+
+  void _pickCurrency(BuildContext ctx, List<String> opts, ValueChanged<String> onChange) {
+    showModalBottomSheet(
+      context: ctx,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: false,
+      builder: (_) => Container(
+        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: AppColors.grey5, borderRadius: BorderRadius.circular(2)))),
+            const SizedBox(height: 14),
+            Text('Select Currency', style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.black)),
+            const SizedBox(height: 10),
+            ...opts.map((c) => GestureDetector(
+              onTap: () { onChange(c); Navigator.pop(ctx); },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(12)),
+                child: Row(children: [
+                  Text(_currencyFlags[c] ?? '🌐', style: const TextStyle(fontSize: 20)),
+                  const SizedBox(width: 12),
+                  Text(c, style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.black)),
+                  const SizedBox(width: 8),
+                  Text(_currencyName(c), style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.grey3)),
+                ]),
+              ),
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _currencyName(String c) {
+    const names = {'GBP': 'British Pound', 'USD': 'US Dollar', 'EUR': 'Euro', 'AED': 'UAE Dirham', 'SAR': 'Saudi Riyal', 'PKR': 'Pakistani Rupee'};
+    return names[c] ?? c;
   }
 }

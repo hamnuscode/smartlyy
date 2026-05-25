@@ -51,7 +51,7 @@ class _CardsScreenState extends State<CardsScreen> {
             padding: EdgeInsets.fromLTRB(16, top + 8, 16, 10),
             child: Row(
               children: [
-                Image.asset('assets/images/IconLogo.png', width: 28, height: 28, fit: BoxFit.contain),
+                Image.asset('assets/images/IconLogo.png', width: 34, height: 34, fit: BoxFit.contain),
                 const SizedBox(width: 8),
                 Text('Cards', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.4)),
                 const Spacer(),
@@ -354,101 +354,123 @@ class _CardsScreenState extends State<CardsScreen> {
   }
 
   Widget _buildCardVisual({bool virtual = false}) {
-    final cardColors = _frozen
-        ? [const Color(0xFF374151), const Color(0xFF1F2937)]
-        : virtual
-            ? [const Color(0xFF1A1A2E), const Color(0xFF16213E)]
-            : [const Color(0xFF0D0D0D), const Color(0xFF1A1A1A)];
-
-    return Container(
-      height: 200,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: cardColors,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: Container(
+        height: 210,
+        decoration: BoxDecoration(
+          color: _frozen ? const Color(0xFF2D3748) : const Color(0xFF0F0F0F),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 28, offset: const Offset(0, 12)),
+            if (!_frozen) BoxShadow(color: const Color(0xFFE53E3E).withOpacity(0.2), blurRadius: 40, offset: const Offset(0, 8)),
+          ],
         ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.45), blurRadius: 24, offset: const Offset(0, 10)),
-          if (!_frozen) BoxShadow(color: const Color(0xFFE53E3E).withOpacity(0.12), blurRadius: 32, offset: const Offset(0, 6)),
-        ],
-        border: Border.all(color: Colors.white.withOpacity(0.07), width: 1),
-      ),
-      child: Stack(
-        children: [
-          // Subtle radial shimmer top-left
-          Positioned(
-            top: -50, left: -30,
-            child: Container(width: 180, height: 180, decoration: BoxDecoration(shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [Colors.white.withOpacity(0.04), Colors.transparent]))),
-          ),
-          // Red edge glow bottom-right
-          Positioned(
-            bottom: -20, right: -20,
-            child: Container(width: 120, height: 120, decoration: BoxDecoration(shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [const Color(0xFFE53E3E).withOpacity(0.18), Colors.transparent]))),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Top row: Logo + VISA
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Image.asset('assets/images/Logo2.png', height: 22, fit: BoxFit.contain,
-                    color: Colors.white, colorBlendMode: BlendMode.srcIn),
-                  Row(children: [
-                    if (_frozen)
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(6)),
-                        child: Text('FROZEN', style: GoogleFonts.dmSans(fontSize: 9, fontWeight: FontWeight.w800, color: const Color(0xFF60A5FA), letterSpacing: 0.8))),
-                    if (!_frozen) ...[
-                      // Contactless icon (CustomPaint)
-                      CustomPaint(painter: _ContactlessPainter(), size: const Size(20, 20)),
-                      const SizedBox(width: 10),
-                      // VISA wordmark
-                      Text('VISA', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1)),
-                    ],
-                  ]),
-                ]),
+        child: Stack(
+          children: [
+            // Diagonal brushed-metal texture lines
+            Positioned.fill(child: CustomPaint(painter: _CardTexturePainter())),
 
-                // Chip + card number row
-                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  CustomPaint(painter: _ChipPainter(), size: const Size(38, 28)),
-                  const SizedBox(width: 14),
+            // Red gradient glow — bottom edge
+            Positioned(
+              bottom: 0, left: 0, right: 0,
+              child: Container(
+                height: 70,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      const Color(0xFFCC2222).withOpacity(_frozen ? 0.05 : 0.30),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Very subtle red left-edge accent line
+            Positioned(
+              bottom: 0, left: 0, right: 0,
+              child: Container(height: 2, color: _frozen ? Colors.transparent : const Color(0xFFCC2222).withOpacity(0.6)),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // ── TOP ROW: Logo left, frozen badge right ──
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // White-bg pill so Logo2 colors show correctly on dark
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Image.asset('assets/images/Logo2.png', height: 20, fit: BoxFit.contain),
+                      ),
+                      const Spacer(),
+                      if (_frozen)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(color: const Color(0xFF3B82F6).withOpacity(0.2), borderRadius: BorderRadius.circular(6), border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.4))),
+                          child: Text('FROZEN', style: GoogleFonts.dmSans(fontSize: 9, fontWeight: FontWeight.w800, color: const Color(0xFF93C5FD), letterSpacing: 1)),
+                        ),
+                    ],
+                  ),
+
+                  // ── MIDDLE: Chip + contactless ──
+                  Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    CustomPaint(painter: _ChipPainter(), size: const Size(44, 34)),
+                    const SizedBox(width: 12),
+                    CustomPaint(painter: _ContactlessPainter(), size: const Size(22, 22)),
+                  ]),
+
+                  // ── CARD NUMBER ──
                   Text(
-                    _showDetails ? '4291  8834  5521  4291' : '••••  ••••  ••••  4291',
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 14,
+                    _showDetails ? '4242  7512  3412  3456' : '••••  ••••  ••••  3456',
+                    style: GoogleFonts.spaceGrotesk(
+                      fontSize: 17,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
-                      letterSpacing: 2,
+                      letterSpacing: 2.5,
                     ),
                   ),
-                ]),
 
-                // Bottom row: name + expiry + debit label
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('ALYAS CHAUDARY', style: GoogleFonts.dmSans(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.5)),
-                    Text(_showDetails ? '09/28' : '••/••', style: GoogleFonts.dmSans(fontSize: 10, color: Colors.white.withOpacity(0.55), letterSpacing: 0.5)),
-                  ]),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(virtual ? 'VIRTUAL' : 'DEBIT', style: GoogleFonts.dmSans(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white.withOpacity(0.7), letterSpacing: 1)),
+                  // ── BOTTOM ROW: Name left, VISA right ──
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(virtual ? 'VIRTUAL' : 'DEBIT',
+                          style: GoogleFonts.dmSans(fontSize: 8, fontWeight: FontWeight.w700, color: Colors.white.withOpacity(0.5), letterSpacing: 1.2)),
+                        const SizedBox(height: 2),
+                        Text('ALYAS CHAUDARY',
+                          style: GoogleFonts.dmSans(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.5)),
+                      ]),
+                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Text('VISA',
+                          style: GoogleFonts.dmSans(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.white,
+                            letterSpacing: 1,
+                          )),
+                        Text('Debit',
+                          style: GoogleFonts.dmSans(fontSize: 9, fontStyle: FontStyle.italic, color: Colors.white.withOpacity(0.55), letterSpacing: 0.3)),
+                      ]),
+                    ],
                   ),
-                ]),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -930,36 +952,65 @@ class _AddCardSheetState extends State<_AddCardSheet> {
   }
 }
 
-class _ChipPainter extends CustomPainter {
+class _CardTexturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFD4AF37)
-      ..style = PaintingStyle.fill;
-    final borderPaint = Paint()
-      ..color = const Color(0xFFB8960C)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-
-    final rr = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, size.width, size.height), const Radius.circular(4));
-    canvas.drawRRect(rr, paint);
-    canvas.drawRRect(rr, borderPaint);
-
-    final linePaint = Paint()
-      ..color = const Color(0xFFB8960C)
-      ..strokeWidth = 0.7
+      ..color = Colors.white.withOpacity(0.035)
+      ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
 
-    final w = size.width; final h = size.height;
-    canvas.drawLine(Offset(w * 0.35, 0), Offset(w * 0.35, h), linePaint);
-    canvas.drawLine(Offset(w * 0.65, 0), Offset(w * 0.65, h), linePaint);
-    canvas.drawLine(Offset(0, h * 0.38), Offset(w, h * 0.38), linePaint);
-    canvas.drawLine(Offset(0, h * 0.62), Offset(w, h * 0.62), linePaint);
+    const spacing = 14.0;
+    final total = (size.width + size.height) / spacing;
+    for (int i = 0; i < total.ceil(); i++) {
+      final x = i * spacing;
+      canvas.drawLine(Offset(x, 0), Offset(x - size.height, size.height), paint);
+    }
+  }
 
-    final holePaint = Paint()..color = const Color(0xFFB8960C).withOpacity(0.4)..style = PaintingStyle.fill;
+  @override
+  bool shouldRepaint(covariant CustomPainter _) => false;
+}
+
+class _ChipPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width; final h = size.height;
+
+    // Outer body — gold gradient simulation with layered fills
+    final bodyPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [const Color(0xFFE8D08A), const Color(0xFFC8A83C), const Color(0xFFE0C060), const Color(0xFFB89028)],
+      ).createShader(Rect.fromLTWH(0, 0, w, h))
+      ..style = PaintingStyle.fill;
+
+    final rr = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, w, h), const Radius.circular(5));
+    canvas.drawRRect(rr, bodyPaint);
+
+    // Border
+    canvas.drawRRect(rr, Paint()..color = const Color(0xFFA07820)..style = PaintingStyle.stroke..strokeWidth = 1.0);
+
+    final linePaint = Paint()
+      ..color = const Color(0xFFA07820).withOpacity(0.7)
+      ..strokeWidth = 0.8
+      ..style = PaintingStyle.stroke;
+
+    // Vertical dividers
+    canvas.drawLine(Offset(w * 0.33, 0), Offset(w * 0.33, h), linePaint);
+    canvas.drawLine(Offset(w * 0.67, 0), Offset(w * 0.67, h), linePaint);
+    // Horizontal dividers
+    canvas.drawLine(Offset(0, h * 0.35), Offset(w, h * 0.35), linePaint);
+    canvas.drawLine(Offset(0, h * 0.65), Offset(w, h * 0.65), linePaint);
+
+    // Central contact pad
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.36, h * 0.39, w * 0.28, h * 0.22), const Radius.circular(2)),
-      holePaint,
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.34, h * 0.36, w * 0.32, h * 0.28),
+        const Radius.circular(2),
+      ),
+      Paint()..color = const Color(0xFF8B6914).withOpacity(0.5)..style = PaintingStyle.fill,
     );
   }
 
@@ -970,21 +1021,23 @@ class _ChipPainter extends CustomPainter {
 class _ContactlessPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    const pi = 3.14159265;
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.7)
+      ..color = Colors.white.withOpacity(0.75)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
+      ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round;
 
-    final cx = size.width * 0.5;
+    final cx = size.width * 0.35;
     final cy = size.height * 0.5;
+    const sweep = pi * 0.55;
+    const startAngle = -sweep / 2;
 
     for (int i = 0; i < 3; i++) {
-      final r = 4.0 + i * 4.5;
-      final sweep = 3.14159 * 0.6;
+      final r = 3.5 + i * 4.5;
       canvas.drawArc(
         Rect.fromCircle(center: Offset(cx, cy), radius: r),
-        -sweep / 2 - 3.14159 / 2,
+        startAngle,
         sweep,
         false,
         paint,

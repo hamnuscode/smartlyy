@@ -57,21 +57,29 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
+                            // Logo pill — white card bg so colors render correctly
                             Container(
-                              width: 110,
-                              height: 110,
+                              width: 130,
+                              height: 130,
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(28),
-                                border: Border.all(color: Colors.white.withOpacity(0.18), width: 1.5),
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(32),
+                                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 24, offset: const Offset(0, 8))],
                               ),
-                              padding: const EdgeInsets.all(10),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(18),
-                                child: Image.asset('assets/images/Logo.png', fit: BoxFit.contain),
+                              padding: const EdgeInsets.all(12),
+                              child: Image.asset('assets/images/Logo.png', fit: BoxFit.contain),
+                            ),
+                            const SizedBox(height: 22),
+                            Text(
+                              'Smartlyy',
+                              style: GoogleFonts.dmSans(
+                                fontSize: 34,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.white,
+                                letterSpacing: -1,
                               ),
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 6),
                             Text(
                               'Move Money Smarter.',
                               style: GoogleFonts.dmSans(
