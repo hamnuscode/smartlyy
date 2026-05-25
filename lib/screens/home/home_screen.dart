@@ -19,6 +19,14 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _hidden = false;
   String _addMoneyTab = 'bank'; // bank | card | wallet
+  int _currencyIdx = 0;
+
+  static const _balanceCurrencies = [
+    {'code': 'PKR', 'flag': 'PK', 'symbol': 'Rs', 'amount': '2,671,521'},
+    {'code': 'GBP', 'flag': '🇬🇧', 'symbol': '£', 'amount': '7,453'},
+    {'code': 'USD', 'flag': '🇺🇸', 'symbol': '\$', 'amount': '9,557'},
+    {'code': 'EUR', 'flag': '🇪🇺', 'symbol': '€', 'amount': '8,904'},
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -32,22 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.fromLTRB(16, topPad + 8, 16, 10),
             child: Row(
               children: [
-                Container(
-                  width: 36, height: 36,
-                  decoration: BoxDecoration(color: AppColors.teal, borderRadius: BorderRadius.circular(11)),
-                  alignment: Alignment.center,
-                  child: Text('S', style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.white)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Welcome back', style: GoogleFonts.dmSans(fontSize: 10, color: AppColors.grey3)),
-                      Text('Hamza Qureshi', style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.black)),
-                    ],
-                  ),
-                ),
+                Image.asset('assets/images/Logo2.png', height: 28, fit: BoxFit.contain),
+                const Spacer(),
                 GestureDetector(
                   onTap: () => widget.onNav('notifications'),
                   child: Stack(
@@ -135,7 +129,10 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('TOTAL BALANCE', style: GoogleFonts.dmSans(fontSize: 10, color: Colors.white.withOpacity(0.7), fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Welcome back', style: GoogleFonts.dmSans(fontSize: 10, color: Colors.white.withOpacity(0.65))),
+                    Text('Hamza Qureshi', style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.white)),
+                  ]),
                   GestureDetector(
                     onTap: () => setState(() => _hidden = !_hidden),
                     child: Container(
@@ -146,26 +143,32 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Row(children: [
-                Container(
+              const SizedBox(height: 6),
+              Text('TOTAL BALANCE', style: GoogleFonts.dmSans(fontSize: 10, color: Colors.white.withOpacity(0.7), fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+              const SizedBox(height: 3),
+              GestureDetector(
+                onTap: () => setState(() => _currencyIdx = (_currencyIdx + 1) % _balanceCurrencies.length),
+                child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(16)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('PK', style: GoogleFonts.dmSans(fontSize: 10, color: AppColors.white, fontWeight: FontWeight.w700)),
+                    Text(_balanceCurrencies[_currencyIdx]['flag']!.length == 2
+                        ? _balanceCurrencies[_currencyIdx]['flag']!
+                        : _balanceCurrencies[_currencyIdx]['flag']!,
+                      style: GoogleFonts.dmSans(fontSize: 10, color: AppColors.white, fontWeight: FontWeight.w700)),
                     const SizedBox(width: 3),
-                    Text('PKR', style: GoogleFonts.dmSans(fontSize: 10, color: AppColors.white, fontWeight: FontWeight.w700)),
+                    Text(_balanceCurrencies[_currencyIdx]['code']!, style: GoogleFonts.dmSans(fontSize: 10, color: AppColors.white, fontWeight: FontWeight.w700)),
                     const SizedBox(width: 2),
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 12, color: Colors.white),
+                    const Icon(Icons.swap_horiz_rounded, size: 12, color: Colors.white),
                   ]),
                 ),
-              ]),
+              ),
               const SizedBox(height: 4),
               AnimatedCrossFade(
                 duration: const Duration(milliseconds: 200),
                 crossFadeState: _hidden ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                firstChild: Text('Rs ••••••', style: GoogleFonts.dmSans(fontSize: 30, fontWeight: FontWeight.w900, color: AppColors.white, letterSpacing: -0.8)),
-                secondChild: Text('Rs 2,671,521', style: GoogleFonts.dmSans(fontSize: 30, fontWeight: FontWeight.w900, color: AppColors.white, letterSpacing: -0.8)),
+                firstChild: Text('${_balanceCurrencies[_currencyIdx]['symbol']} ••••••', style: GoogleFonts.dmSans(fontSize: 30, fontWeight: FontWeight.w900, color: AppColors.white, letterSpacing: -0.8)),
+                secondChild: Text('${_balanceCurrencies[_currencyIdx]['symbol']} ${_balanceCurrencies[_currencyIdx]['amount']}', style: GoogleFonts.dmSans(fontSize: 30, fontWeight: FontWeight.w900, color: AppColors.white, letterSpacing: -0.8)),
               ),
               const SizedBox(height: 12),
               Row(
@@ -732,25 +735,16 @@ class _HomeScreenState extends State<HomeScreen> {
             ]),
             const SizedBox(height: 16),
             Container(
-              width: 140, height: 140,
+              width: 160, height: 160,
               decoration: BoxDecoration(
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.grey5, width: 2),
                 boxShadow: AppColors.shadow,
               ),
-              padding: const EdgeInsets.all(12),
-              child: GridView.count(
-                crossAxisCount: 5,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: List.generate(25, (i) => Container(
-                  margin: const EdgeInsets.all(1),
-                  decoration: BoxDecoration(
-                    color: ([0,1,2,5,10,14,15,16,17,18,20,24].contains(i)) ? AppColors.black : Colors.transparent,
-                    borderRadius: BorderRadius.circular(1),
-                  ),
-                )),
+              padding: const EdgeInsets.all(10),
+              child: CustomPaint(
+                painter: _QrPainter(),
               ),
             ),
             const SizedBox(height: 14),
@@ -863,6 +857,56 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+class _QrPainter extends CustomPainter {
+  // Hardcoded 21×21 QR matrix for "@hamza.smartlyy" (Version 1 style mock)
+  static const _data = [
+    [1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,1,0,0,1,0,1,1,0,1,0,0,0,0,0,1],
+    [1,0,1,1,1,0,1,0,1,0,1,0,1,0,1,0,1,1,1,0,1],
+    [1,0,1,1,1,0,1,0,0,1,1,1,0,0,1,0,1,1,1,0,1],
+    [1,0,1,1,1,0,1,0,1,0,0,0,1,0,1,0,1,1,1,0,1],
+    [1,0,0,0,0,0,1,0,1,1,0,1,0,0,1,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,1,1,1,1,1,1],
+    [0,0,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0],
+    [1,1,0,1,1,0,1,1,0,1,1,0,1,1,0,1,1,0,1,1,0],
+    [0,1,1,0,0,1,0,1,1,0,0,1,0,1,1,0,0,1,0,1,1],
+    [1,0,1,1,0,1,1,0,1,1,0,1,1,0,1,1,0,1,1,0,1],
+    [0,1,0,1,1,0,0,0,0,1,1,0,0,1,0,1,1,0,0,1,0],
+    [1,1,0,0,1,1,1,1,1,0,1,0,1,1,0,0,1,1,1,1,1],
+    [0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,0,0,1,1,0,1,1,1,1,1,1,1,1,0],
+    [1,0,0,0,0,0,1,0,1,0,1,1,0,0,1,0,0,0,0,0,1],
+    [1,0,1,1,1,0,1,0,0,1,0,0,1,0,1,0,1,1,1,0,1],
+    [1,0,1,1,1,0,1,0,1,1,1,0,0,0,1,0,1,1,1,0,1],
+    [1,0,1,1,1,0,1,0,0,0,1,1,1,0,0,1,0,1,1,0,1],
+    [1,0,0,0,0,0,1,0,1,0,0,1,0,1,1,0,0,0,0,1,0],
+    [1,1,1,1,1,1,1,0,0,1,1,0,1,1,1,1,1,1,1,0,1],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.black..style = PaintingStyle.fill;
+    final n = _data.length;
+    final cell = size.width / n;
+    for (int r = 0; r < n; r++) {
+      for (int c = 0; c < n; c++) {
+        if (_data[r][c] == 1) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(c * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1),
+              const Radius.circular(1),
+            ),
+            paint,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _ConvertSheet extends StatefulWidget {
   @override
   State<_ConvertSheet> createState() => _ConvertSheetState();
@@ -873,8 +917,8 @@ class _ConvertSheetState extends State<_ConvertSheet> {
   String _to = 'PKR';
   final _ctrl = TextEditingController(text: '200');
 
-  static const _rates = {'GBP': 358.4, 'USD': 279.2, 'EUR': 301.6};
-  static const _currencies = ['GBP', 'USD', 'EUR', 'PKR'];
+  static const _rates = {'GBP': 358.4, 'USD': 279.2, 'EUR': 301.6, 'AED': 76.0, 'SAR': 74.5};
+  static const _currencies = ['GBP', 'USD', 'EUR', 'AED', 'SAR', 'PKR'];
 
   String get _result {
     final amt = double.tryParse(_ctrl.text) ?? 0;
@@ -927,7 +971,7 @@ class _ConvertSheetState extends State<_ConvertSheet> {
             style: GoogleFonts.dmSans(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.black),
             decoration: InputDecoration(
               hintText: '0.00',
-              prefixText: _from == 'PKR' ? 'Rs ' : (_from == 'USD' ? '\$ ' : _from == 'EUR' ? '€ ' : '£ '),
+              prefixText: _from == 'PKR' ? 'Rs ' : _from == 'USD' ? '\$ ' : _from == 'EUR' ? '€ ' : _from == 'AED' ? 'AED ' : _from == 'SAR' ? 'SAR ' : '£ ',
               prefixStyle: GoogleFonts.dmSans(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.teal),
               filled: true, fillColor: AppColors.grey6,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.grey4, width: 1.5)),

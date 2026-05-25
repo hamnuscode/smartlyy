@@ -78,6 +78,8 @@ class _WalletScreenState extends State<WalletScreen> {
             padding: EdgeInsets.fromLTRB(16, top + 8, 16, 10),
             child: Row(
               children: [
+                Image.asset('assets/images/IconLogo.png', width: 28, height: 28, fit: BoxFit.contain),
+                const SizedBox(width: 8),
                 Text('Wallet', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.4)),
                 const Spacer(),
                 GestureDetector(

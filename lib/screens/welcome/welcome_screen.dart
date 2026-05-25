@@ -58,57 +58,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Container(
-                              width: 72,
-                              height: 72,
+                              width: 110,
+                              height: 110,
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
+                                color: Colors.white.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(color: Colors.white.withOpacity(0.18), width: 1.5),
                               ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                'S',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.white,
-                                ),
+                              padding: const EdgeInsets.all(10),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: Image.asset('assets/images/Logo.png', fit: BoxFit.contain),
                               ),
                             ),
-                            const SizedBox(height: 14),
-                            Text(
-                              'Smartlyy',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w900,
-                                color: AppColors.white,
-                                letterSpacing: -1,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: ['Send', '·', 'Receive', '·', 'Spend'].asMap().entries.map((e) {
-                                final isDot = e.value == '·';
-                                return Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: isDot ? 2 : 0),
-                                  child: Text(
-                                    e.value,
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 13,
-                                      color: Colors.white.withOpacity(0.7),
-                                      fontWeight: isDot ? FontWeight.w400 : FontWeight.w700,
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 18),
                             Text(
                               'Move Money Smarter.',
                               style: GoogleFonts.dmSans(
                                 fontSize: 14,
-                                color: Colors.white.withOpacity(0.6),
+                                color: Colors.white.withOpacity(0.65),
                               ),
                             ),
                           ],

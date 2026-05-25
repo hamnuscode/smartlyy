@@ -22,10 +22,21 @@ class SendFlowScreen extends StatefulWidget {
 class _SendFlowScreenState extends State<SendFlowScreen> {
   int _step = 0;
   String _fromCurrency = 'GBP';
+  String _toCountry = 'Pakistan';
+  String _toCurrency = 'PKR';
   RecipientModel? _recipient;
   final _amountCtrl = TextEditingController(text: '200');
 
   static const _steps = ['Amount', 'Recipient', 'Confirm', 'Done'];
+
+  static const _destCountries = [
+    {'country': 'Pakistan',      'flag': '🇵🇰', 'currency': 'PKR', 'symbol': 'Rs'},
+    {'country': 'United Kingdom','flag': '🇬🇧', 'currency': 'GBP', 'symbol': '£'},
+    {'country': 'United States', 'flag': '🇺🇸', 'currency': 'USD', 'symbol': '\$'},
+    {'country': 'Eurozone',      'flag': '🇪🇺', 'currency': 'EUR', 'symbol': '€'},
+    {'country': 'UAE',           'flag': '🇦🇪', 'currency': 'AED', 'symbol': 'AED'},
+    {'country': 'Saudi Arabia',  'flag': '🇸🇦', 'currency': 'SAR', 'symbol': 'SAR'},
+  ];
 
   @override
   void dispose() {
@@ -38,12 +49,20 @@ class _SendFlowScreenState extends State<SendFlowScreen> {
 
   String get _amount => _amountCtrl.text.isEmpty ? '0' : _amountCtrl.text;
 
-  String get _pkrAmount {
-    final rate = AppConstants.fxRates[_fromCurrency] ?? 1;
+  Map<String, dynamic> get _destInfo =>
+      _destCountries.firstWhere((d) => d['country'] == _toCountry, orElse: () => _destCountries.first);
+
+  String get _convertedAmount {
+    final fromRate = AppConstants.fxRates[_fromCurrency] ?? 1.0;
+    final toRate = AppConstants.fxRates[_toCurrency];
     final parsed = double.tryParse(_amount) ?? 0;
-    final result = (parsed * rate).round();
-    return _formatNumber(result);
+    if (_toCurrency == 'PKR' || toRate == null) {
+      return _formatNumber((parsed * fromRate).round());
+    }
+    return (parsed * fromRate / toRate).toStringAsFixed(2);
   }
+
+  String get _pkrAmount => _convertedAmount;
 
   String _formatNumber(int n) {
     final s = n.toString();
@@ -188,24 +207,32 @@ class _SendFlowScreenState extends State<SendFlowScreen> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(10), boxShadow: AppColors.shadow),
-                          child: Row(children: [
-                            const Text('🇵🇰', style: TextStyle(fontSize: 16)),
-                            const SizedBox(width: 6),
-                            Text('PKR', style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.black)),
-                          ]),
+                        GestureDetector(
+                          onTap: () => _showCountryPicker(),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(10), boxShadow: AppColors.shadow),
+                            child: Row(children: [
+                              Text(_destInfo['flag'] as String, style: const TextStyle(fontSize: 16)),
+                              const SizedBox(width: 6),
+                              Text(_toCurrency, style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.black)),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: AppColors.grey3),
+                            ]),
+                          ),
                         ),
                         const Spacer(),
-                        Text('Rs $_pkrAmount', style: GoogleFonts.dmSans(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.teal, letterSpacing: -0.5)),
+                        Text('${_destInfo['symbol']} $_convertedAmount', style: GoogleFonts.dmSans(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.teal, letterSpacing: -0.5)),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('1 $_fromCurrency = Rs ${AppConstants.fxRates[_fromCurrency]}', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.teal, fontWeight: FontWeight.w600)),
-                    ),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      const Icon(Icons.location_on_outlined, size: 12, color: AppColors.teal),
+                      const SizedBox(width: 4),
+                      Text(_toCountry, style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.teal, fontWeight: FontWeight.w600)),
+                      const Spacer(),
+                      Text('1 $_fromCurrency = ${_destInfo['symbol']} ${_toCurrency == 'PKR' ? AppConstants.fxRates[_fromCurrency] : ((AppConstants.fxRates[_fromCurrency] ?? 1) / (AppConstants.fxRates[_toCurrency] ?? 1)).toStringAsFixed(4)}', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.teal, fontWeight: FontWeight.w600)),
+                    ]),
                   ],
                 ),
               ),
@@ -423,17 +450,18 @@ class _SendFlowScreenState extends State<SendFlowScreen> {
                   child: Column(children: [
                     Text('Recipient gets', style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.teal)),
                     const SizedBox(height: 3),
-                    Text('Rs $_pkrAmount', style: GoogleFonts.dmSans(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.teal)),
+                    Text('${_destInfo['symbol']} $_convertedAmount', style: GoogleFonts.dmSans(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.teal)),
                   ]),
                 ),
               ),
               const SizedBox(height: 16),
               ...[
-                ['To',       _recipient?.name ?? '—'],
-                ['Bank',     _recipient?.bank ?? '—'],
-                ['Rate',     '1 $_fromCurrency = Rs ${AppConstants.fxRates[_fromCurrency]}'],
-                ['Fee',      fee],
-                ['Delivery', delivery],
+                ['Recipient', _recipient?.name ?? '—'],
+                ['Bank',      _recipient?.bank ?? '—'],
+                ['Country',   '$_toCountry ($_toCurrency)'],
+                ['Rate',      '1 $_fromCurrency = ${_destInfo['symbol']} ${_toCurrency == 'PKR' ? AppConstants.fxRates[_fromCurrency] : ((AppConstants.fxRates[_fromCurrency] ?? 1) / (AppConstants.fxRates[_toCurrency] ?? 1)).toStringAsFixed(4)}'],
+                ['Fee',       fee],
+                ['Delivery',  delivery],
               ].map((row) => Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.grey5))),
@@ -483,7 +511,7 @@ class _SendFlowScreenState extends State<SendFlowScreen> {
               const SizedBox(height: 16),
               Text('Transfer Sent!', style: GoogleFonts.dmSans(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.black)),
               const SizedBox(height: 6),
-              Text('${_fc.symbol}$_amount → Rs $_pkrAmount\nto ${_recipient?.name ?? 'recipient'}', style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.grey3), textAlign: TextAlign.center),
+              Text('${_fc.symbol}$_amount → ${_destInfo['symbol']} $_convertedAmount\nto ${_recipient?.name ?? 'recipient'} · $_toCountry', style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.grey3), textAlign: TextAlign.center),
             ],
           ),
         ),
@@ -526,6 +554,58 @@ class _SendFlowScreenState extends State<SendFlowScreen> {
           outline: true,
         ),
       ],
+    );
+  }
+
+  void _showCountryPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: false,
+      builder: (_) => Container(
+        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: AppColors.grey5, borderRadius: BorderRadius.circular(2)))),
+            const SizedBox(height: 16),
+            Text('Select Destination', style: GoogleFonts.dmSans(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.black)),
+            const SizedBox(height: 14),
+            ..._destCountries.map((d) {
+              final selected = d['country'] == _toCountry;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _toCountry = d['country'] as String;
+                    _toCurrency = d['currency'] as String;
+                  });
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.tealBg : AppColors.grey6,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: selected ? AppColors.teal : Colors.transparent, width: 1.5),
+                  ),
+                  child: Row(children: [
+                    Text(d['flag'] as String, style: const TextStyle(fontSize: 22)),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(d['country'] as String, style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.black)),
+                      Text(d['currency'] as String, style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.grey3)),
+                    ])),
+                    if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 20),
+                  ]),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
     );
   }
 
