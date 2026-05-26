@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common/app_card.dart';
-import '../../widgets/common/bottom_nav_bar.dart';
 
 class InsightsScreen extends StatefulWidget {
   final Function(String) onNav;
@@ -81,12 +80,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
         children: [
           Container(
             color: AppColors.white,
-            padding: EdgeInsets.fromLTRB(20, top + 10, 20, 12),
+            padding: EdgeInsets.fromLTRB(16, top, 16, 0),
             child: Row(
               children: [
-                Image.asset('assets/images/IconLogo.png', width: 34, height: 34, fit: BoxFit.contain),
-                const SizedBox(width: 8),
-                Text('Insights', style: GoogleFonts.dmSans(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.5)),
+                Image.asset('assets/images/Logo2.png', height: 90, fit: BoxFit.contain),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => _showExport(context),
@@ -304,13 +301,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       ]),
                     );
                   }),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 92),
                 ],
               ),
             ),
           ),
-
-          BottomNavBar(active: NavTab.insights, onChanged: (t) => widget.onNav(t.name)),
         ],
       ),
     );

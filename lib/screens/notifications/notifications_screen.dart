@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common/app_card.dart';
-import '../../widgets/common/bottom_nav_bar.dart';
 
 class NotificationsScreen extends StatefulWidget {
   final Function(String) onNav;
@@ -171,7 +170,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
           ),
 
-          BottomNavBar(active: NavTab.home, onChanged: (t) => widget.onNav(t.name)),
         ],
       ),
     );

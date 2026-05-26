@@ -57,35 +57,45 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            // Logo pill — white card bg so colors render correctly
+                            // Icon logo in white rounded container
                             Container(
-                              width: 130,
-                              height: 130,
+                              width: 180,
+                              height: 180,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(32),
-                                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 24, offset: const Offset(0, 8))],
+                                borderRadius: BorderRadius.circular(44),
+                                boxShadow: [
+                                  BoxShadow(color: Colors.black.withOpacity(0.35), blurRadius: 40, offset: const Offset(0, 14)),
+                                  BoxShadow(color: const Color(0xFFE53E3E).withOpacity(0.2), blurRadius: 60, offset: const Offset(0, 10), spreadRadius: -4),
+                                ],
                               ),
-                              padding: const EdgeInsets.all(12),
-                              child: Image.asset('assets/images/Logo.png', fit: BoxFit.contain),
+                              clipBehavior: Clip.hardEdge,
+                              child: Transform.scale(
+                                scale: 1.65,
+                                child: Image.asset('assets/images/IconLogo.png', fit: BoxFit.contain),
+                              ),
                             ),
-                            const SizedBox(height: 22),
+                            const SizedBox(height: 24),
                             Text(
-                              'Smartlyy',
+                              'smartlyy',
                               style: GoogleFonts.dmSans(
-                                fontSize: 34,
+                                fontSize: 36,
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.white,
-                                letterSpacing: -1,
+                                letterSpacing: -1.2,
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Move Money Smarter.',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 14,
-                                color: Colors.white.withOpacity(0.65),
-                              ),
+                            const SizedBox(height: 8),
+                            // Tagline: SEND | RECEIVE | SPEND (only SPEND in red)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _tagWord('SEND', red: false),
+                                _tagDivider(),
+                                _tagWord('RECEIVE', red: false),
+                                _tagDivider(),
+                                _tagWord('SPEND', red: true),
+                              ],
                             ),
                           ],
                         ),
@@ -123,6 +133,21 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
     );
   }
+
+  Widget _tagWord(String text, {required bool red}) => Text(
+    text,
+    style: GoogleFonts.dmSans(
+      fontSize: 18,
+      fontWeight: FontWeight.w800,
+      color: red ? const Color(0xFFE53E3E) : Colors.white.withOpacity(0.85),
+      letterSpacing: 1.2,
+    ),
+  );
+
+  Widget _tagDivider() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    child: Text('|', style: GoogleFonts.dmSans(fontSize: 13, color: Colors.white.withOpacity(0.35), fontWeight: FontWeight.w300)),
+  );
 
   Widget _socialBtn(String? letter, String label, IconData? icon, Color? letterColor, VoidCallback onTap) {
     return Expanded(

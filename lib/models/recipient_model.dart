@@ -4,6 +4,7 @@ class RecipientModel {
   final String bank;
   final String handle;
   final String flag;
+  final String currency;
 
   const RecipientModel({
     required this.initials,
@@ -11,6 +12,7 @@ class RecipientModel {
     required this.bank,
     required this.handle,
     this.flag = '🇵🇰',
+    this.currency = 'PKR',
   });
 
   static const List<RecipientModel> defaults = [

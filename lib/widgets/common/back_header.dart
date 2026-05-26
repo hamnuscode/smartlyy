@@ -20,7 +20,7 @@ class BackHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     return Container(
-      padding: EdgeInsets.fromLTRB(20, topPad + 12, 20, 14),
+      padding: EdgeInsets.fromLTRB(16, topPad + 2, 16, 6),
       decoration: BoxDecoration(
         color: AppColors.white,
         border: Border(bottom: BorderSide(color: AppColors.grey5)),

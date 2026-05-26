@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common/app_card.dart';
-import '../../widgets/common/bottom_nav_bar.dart';
 
 class CardsScreen extends StatefulWidget {
   final Function(String) onNav;
@@ -48,12 +47,10 @@ class _CardsScreenState extends State<CardsScreen> {
         children: [
           Container(
             color: AppColors.white,
-            padding: EdgeInsets.fromLTRB(16, top + 8, 16, 10),
+            padding: EdgeInsets.fromLTRB(16, top, 16, 0),
             child: Row(
               children: [
-                Image.asset('assets/images/IconLogo.png', width: 34, height: 34, fit: BoxFit.contain),
-                const SizedBox(width: 8),
-                Text('Cards', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.4)),
+                Image.asset('assets/images/Logo2.png', height: 90, fit: BoxFit.contain),
                 const Spacer(),
                 GestureDetector(
                   onTap: _showAddCard,
@@ -88,7 +85,7 @@ class _CardsScreenState extends State<CardsScreen> {
 
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 92),
               child: _tab == 0
                   ? _buildMyCard()
                   : _tab == 1
@@ -96,8 +93,6 @@ class _CardsScreenState extends State<CardsScreen> {
                       : _buildAlertsTab(),
             ),
           ),
-
-          BottomNavBar(active: NavTab.cards, onChanged: (t) => widget.onNav(t.name)),
         ],
       ),
     );
@@ -131,7 +126,7 @@ class _CardsScreenState extends State<CardsScreen> {
             _controlBtn(
               _frozen ? Icons.ac_unit_rounded : Icons.ac_unit_outlined,
               _frozen ? 'Unfreeze' : 'Freeze',
-              () => setState(() => _frozen = !_frozen),
+              _frozen ? () => setState(() => _frozen = false) : () => _showFreezeConfirm(),
               _frozen ? AppColors.tealBg : AppColors.white,
               _frozen ? AppColors.teal : AppColors.grey2,
             ),
@@ -143,9 +138,9 @@ class _CardsScreenState extends State<CardsScreen> {
               AppColors.white, AppColors.grey2,
             ),
             const SizedBox(width: 8),
-            _controlBtn(Icons.phone_iphone_rounded, 'Apple Pay', () => _showApplePay(), AppColors.white, AppColors.grey2),
+            _controlBtn(Icons.apple_rounded, 'Apple Pay', () => _showApplePay(), AppColors.white, AppColors.grey2),
             const SizedBox(width: 8),
-            _controlBtn(Icons.block_outlined, 'Block', () {}, AppColors.white, AppColors.grey2),
+            _controlBtn(Icons.block_outlined, 'Block', () => _showBlockConfirm(), const Color(0xFFFFF0F0), AppColors.red2),
           ],
         ),
         const SizedBox(height: 14),
@@ -219,7 +214,10 @@ class _CardsScreenState extends State<CardsScreen> {
                       Text(e.value[1], style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.black)),
                       if (e.key == 0 || e.key == 2) ...[
                         const SizedBox(width: 8),
-                        const Icon(Icons.copy_rounded, size: 13, color: AppColors.teal),
+                        GestureDetector(
+                          onTap: () => _showCopiedToast(e.value[0]),
+                          child: const Icon(Icons.copy_rounded, size: 13, color: AppColors.teal),
+                        ),
                       ],
                     ]),
                   ]),
@@ -403,15 +401,8 @@ class _CardsScreenState extends State<CardsScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // White-bg pill so Logo2 colors show correctly on dark
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Image.asset('assets/images/Logo2.png', height: 20, fit: BoxFit.contain),
-                      ),
+                      if (!_frozen)
+                        Image.asset('assets/images/CardLogo.png', height: 36, fit: BoxFit.contain),
                       const Spacer(),
                       if (_frozen)
                         Container(
@@ -506,6 +497,147 @@ class _CardsScreenState extends State<CardsScreen> {
           const SizedBox(height: 2),
           Text(sub, style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.grey3)),
         ]),
+      ),
+    );
+  }
+
+  void _showCopiedToast(String label) {
+    final overlay = Overlay.of(context);
+    final entry = OverlayEntry(
+      builder: (_) => Positioned(
+        bottom: 80,
+        left: 0, right: 0,
+        child: Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.black.withOpacity(0.82),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Text('$label copied', style: GoogleFonts.dmSans(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+    Future.delayed(const Duration(seconds: 2), entry.remove);
+  }
+
+  void _showFreezeConfirm() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: false,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 36, height: 4, decoration: BoxDecoration(color: AppColors.grey5, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(height: 20),
+            Container(
+              width: 56, height: 56,
+              decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(18)),
+              alignment: Alignment.center,
+              child: const Icon(Icons.ac_unit_rounded, size: 26, color: Color(0xFF3B82F6)),
+            ),
+            const SizedBox(height: 14),
+            Text('Freeze Card?', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black)),
+            const SizedBox(height: 6),
+            Text('Your card will be temporarily frozen.\nNo new payments will be processed.', style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.grey3, height: 1.5), textAlign: TextAlign.center),
+            const SizedBox(height: 22),
+            Row(children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(ctx),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.grey4)),
+                    child: Center(child: Text('Cancel', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.grey2))),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () { Navigator.pop(ctx); setState(() => _frozen = true); },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: BoxDecoration(color: const Color(0xFF3B82F6), borderRadius: BorderRadius.circular(14)),
+                    child: Center(child: Text('Freeze Card', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))),
+                  ),
+                ),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showBlockConfirm() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: false,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 36, height: 4, decoration: BoxDecoration(color: AppColors.grey5, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(height: 20),
+            Container(
+              width: 56, height: 56,
+              decoration: BoxDecoration(color: AppColors.redBg, borderRadius: BorderRadius.circular(18)),
+              alignment: Alignment.center,
+              child: const Icon(Icons.block_rounded, size: 26, color: AppColors.red2),
+            ),
+            const SizedBox(height: 14),
+            Text('Block Card?', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black)),
+            const SizedBox(height: 6),
+            Text('This will permanently block your card.\nYou will need to request a new card.', style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.grey3, height: 1.5), textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(color: AppColors.redBg, borderRadius: BorderRadius.circular(10)),
+              child: Row(children: [
+                const Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.red2),
+                const SizedBox(width: 8),
+                Expanded(child: Text('This action cannot be undone', style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.red2, fontWeight: FontWeight.w600))),
+              ]),
+            ),
+            const SizedBox(height: 20),
+            Row(children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(ctx),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.grey4)),
+                    child: Center(child: Text('Cancel', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.grey2))),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(ctx),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: BoxDecoration(color: AppColors.red2, borderRadius: BorderRadius.circular(14)),
+                    child: Center(child: Text('Block Card', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))),
+                  ),
+                ),
+              ),
+            ]),
+          ],
+        ),
       ),
     );
   }

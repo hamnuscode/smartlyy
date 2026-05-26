@@ -4,7 +4,6 @@ import '../../theme/app_colors.dart';
 import '../../models/currency_model.dart';
 import '../../models/transaction_model.dart';
 import '../../widgets/common/app_card.dart';
-import '../../widgets/common/bottom_nav_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(String) onNav;
@@ -37,10 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Container(
             color: AppColors.white,
-            padding: EdgeInsets.fromLTRB(16, topPad + 8, 16, 10),
+            padding: EdgeInsets.fromLTRB(16, topPad, 16, 0),
             child: Row(
               children: [
-                Image.asset('assets/images/Logo2.png', height: 38, fit: BoxFit.contain),
+                Image.asset('assets/images/Logo2.png', height: 100, fit: BoxFit.contain),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => widget.onNav('notifications'),
@@ -90,15 +89,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildCurrenciesSection(),
                   const SizedBox(height: 14),
                   _buildRecentActivity(),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 92),
                 ],
               ),
             ),
-          ),
-
-          BottomNavBar(
-            active: NavTab.home,
-            onChanged: (tab) => widget.onNav(tab.name),
           ),
         ],
       ),
@@ -113,8 +107,9 @@ class _HomeScreenState extends State<HomeScreen> {
         color: const Color(0xFF0F0F0F),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.45), blurRadius: 24, offset: const Offset(0, 10)),
-          BoxShadow(color: AppColors.teal.withOpacity(0.2), blurRadius: 32, offset: const Offset(0, 6)),
+          BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 8)),
+          BoxShadow(color: const Color(0xFFE53E3E).withOpacity(0.35), blurRadius: 40, offset: const Offset(0, 6), spreadRadius: -4),
+          BoxShadow(color: const Color(0xFFE53E3E).withOpacity(0.15), blurRadius: 60, offset: const Offset(0, 12), spreadRadius: 0),
         ],
       ),
       child: Stack(
@@ -130,12 +125,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, AppColors.teal.withOpacity(0.25)],
+                  colors: [Colors.transparent, const Color(0xFFE53E3E).withOpacity(0.22)],
                 ),
               ),
             ),
           ),
-          Positioned(bottom: 0, left: 0, right: 0, child: Container(height: 2, color: AppColors.teal.withOpacity(0.5))),
+          Positioned(bottom: 0, left: 0, right: 0, child: Container(height: 2, color: const Color(0xFFE53E3E).withOpacity(0.5))),
           Padding(
             padding: const EdgeInsets.all(18),
             child: Column(

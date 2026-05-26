@@ -40,10 +40,20 @@ class _KYCProcessingScreenState extends State<KYCProcessingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final topPad = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: Padding(
+      body: Column(
+        children: [
+          Container(
+            color: AppColors.white,
+            padding: EdgeInsets.fromLTRB(16, topPad, 16, 0),
+            child: Center(
+              child: Image.asset('assets/images/Logo2.png', height: 72),
+            ),
+          ),
+          Expanded(
+          child: Padding(
           padding: const EdgeInsets.fromLTRB(28, 40, 28, 40),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -120,7 +130,9 @@ class _KYCProcessingScreenState extends State<KYCProcessingScreen> {
               Text('Powered by Onfido · 256-bit encryption', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.grey3), textAlign: TextAlign.center),
             ],
           ),
-        ),
+          ),
+          ),
+        ],
       ),
     );
   }

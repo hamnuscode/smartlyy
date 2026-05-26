@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/common/back_header.dart';
 import '../../widgets/common/teal_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -16,7 +15,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  int _step = 0; // 0=email, 1=otp, 2=passcode
+  int _step = 0;
   final _emailCtrl = TextEditingController(text: 'hamza@email.com');
   final List<int> _otp = [];
   final List<int> _pin = [];
@@ -48,32 +47,68 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final topPad = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
         children: [
-          BackHeader(
-            title: _titles[_step],
-            subtitle: _subs[_step],
-            onBack: _back,
+          // Unified header — same on all steps
+          Container(
+            color: AppColors.white,
+            padding: EdgeInsets.fromLTRB(16, topPad, 16, 0),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: _back,
+                  child: Container(
+                    width: 36, height: 36,
+                    decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(12)),
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: AppColors.grey2),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Image.asset('assets/images/Logo2.png', height: 72, fit: BoxFit.contain),
+                  ),
+                ),
+                const SizedBox(width: 36),
+              ],
+            ),
           ),
+
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-              child: _step == 0
-                  ? _buildEmailStep()
-                  : _step == 1
-                      ? _buildOtpStep()
-                      : _buildPasscodeStep(),
-            ),
-          ),
-          if (_step == 0)
-            _bottomBar(
-              TealButton(
-                text: 'Continue',
-                onTap: () => setState(() { _step = 1; _otp.clear(); }),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title + subtitle — same position across all steps
+                  Text(
+                    _titles[_step],
+                    style: GoogleFonts.dmSans(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.6),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _subs[_step],
+                    style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.grey3),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Step-specific content
+                  if (_step == 0) _buildEmailStep(),
+                  if (_step == 1) _buildOtpStep(),
+                  if (_step == 2) _buildPasscodeStep(),
+                ],
               ),
             ),
+          ),
+
+          if (_step == 0)
+            _bottomBar(TealButton(
+              text: 'Continue',
+              onTap: () => setState(() { _step = 1; _otp.clear(); }),
+            )),
         ],
       ),
     );
@@ -165,7 +200,6 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const SizedBox(height: 8),
         Text('Welcome back,', style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.grey3)),
         const SizedBox(height: 2),
         Text('Hamza Qureshi', style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.black)),
@@ -189,8 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final filled = i < digits.length;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          width: filled ? 14 : 14,
-          height: filled ? 14 : 14,
+          width: 14, height: 14,
           margin: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -268,7 +301,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _bottomBar(Widget child) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, MediaQuery.of(context).padding.bottom + 12),
       decoration: BoxDecoration(
         color: AppColors.white,
         border: Border(top: BorderSide(color: AppColors.grey5)),

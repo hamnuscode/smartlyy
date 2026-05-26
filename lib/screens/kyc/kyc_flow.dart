@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/common/back_header.dart';
 import '../../widgets/common/bottom_action_bar.dart';
 import '../../widgets/common/teal_button.dart';
 import '../../widgets/common/progress_bar_widget.dart';
@@ -74,24 +73,52 @@ class _KYCFlowState extends State<KYCFlow> {
 
   @override
   Widget build(BuildContext context) {
+    final topPad = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
         children: [
-          BackHeader(
-            title: _titles[_step],
-            subtitle: _subs[_step],
-            onBack: _step > 0 ? () => setState(() => _step--) : widget.onBack,
+          Container(
+            color: AppColors.white,
+            padding: EdgeInsets.fromLTRB(16, topPad, 16, 0),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: _step > 0 ? () => setState(() => _step--) : widget.onBack,
+                  child: Container(
+                    width: 36, height: 36,
+                    decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(10)),
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.arrow_back_ios_new_rounded, size: 15, color: AppColors.black),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Image.asset('assets/images/Logo2.png', height: 72),
+                  ),
+                ),
+                const SizedBox(width: 36),
+              ],
+            ),
           ),
           Container(
             color: AppColors.white,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
             child: ProgressBarWidget(steps: _steps, current: _step),
           ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: _buildStep(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_titles[_step], style: GoogleFonts.dmSans(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.black)),
+                  const SizedBox(height: 3),
+                  Text(_subs[_step], style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.grey3)),
+                  const SizedBox(height: 16),
+                  _buildStep(),
+                ],
+              ),
             ),
           ),
           BottomActionBar(
@@ -472,23 +499,16 @@ class _KYCFlowState extends State<KYCFlow> {
   Widget _buildDeclarations() {
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: AppColors.tealBg, borderRadius: BorderRadius.circular(14)),
-          child: Text('ℹ️ These are standard questions we ask every customer as required by UK financial regulations.', style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.teal)),
-        ),
-        const SizedBox(height: 16),
-
         // PEP Card
         AppCard(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Politically Exposed Person (PEP)', style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.black)),
-              const SizedBox(height: 6),
-              Text('Are you, or is any close family member, a government official, senior political figure, judge, military officer, or senior executive of a state-owned company?', style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.grey2, height: 1.5)),
-              const SizedBox(height: 12),
+              Text('Politically Exposed Person (PEP)', style: GoogleFonts.dmSans(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.black)),
+              const SizedBox(height: 4),
+              Text('Are you, or a close family member, a government official, senior political figure, judge, or military officer?', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.grey2, height: 1.4)),
+              const SizedBox(height: 10),
               Row(
                 children: ['Yes', 'No'].map((opt) {
                   final selected = _pep == opt;
@@ -498,41 +518,41 @@ class _KYCFlowState extends State<KYCFlow> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         margin: EdgeInsets.only(right: opt == 'Yes' ? 8 : 0),
-                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        padding: const EdgeInsets.symmetric(vertical: 9),
                         decoration: BoxDecoration(
                           color: selected ? AppColors.tealBg : AppColors.grey6,
                           border: Border.all(color: selected ? AppColors.teal : AppColors.grey4, width: 2),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Center(child: Text(opt, style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: selected ? AppColors.teal : AppColors.grey2))),
+                        child: Center(child: Text(opt, style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: selected ? AppColors.teal : AppColors.grey2))),
                       ),
                     ),
                   );
                 }).toList(),
               ),
               if (_pep == 'Yes') ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(color: AppColors.amberBg, borderRadius: BorderRadius.circular(10)),
-                  child: Text('⚠️ Additional review required — this doesn\'t prevent you from opening an account', style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.amber)),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(color: AppColors.amberBg, borderRadius: BorderRadius.circular(8)),
+                  child: Text('⚠️ Additional review required — this doesn\'t prevent you from opening an account', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.amber)),
                 ),
               ],
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // Sanctions Card
         AppCard(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Financial Sanctions', style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.black)),
-              const SizedBox(height: 6),
-              Text('Are you subject to any financial sanctions or legal restrictions on financial transactions?', style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.grey2, height: 1.4)),
-              const SizedBox(height: 12),
+              Text('Financial Sanctions', style: GoogleFonts.dmSans(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.black)),
+              const SizedBox(height: 4),
+              Text('Are you subject to any financial sanctions or legal restrictions on financial transactions?', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.grey2, height: 1.4)),
+              const SizedBox(height: 10),
               Row(
                 children: ['Yes', 'No'].map((opt) {
                   final selected = _sanctions == opt;
@@ -542,13 +562,13 @@ class _KYCFlowState extends State<KYCFlow> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         margin: EdgeInsets.only(right: opt == 'Yes' ? 8 : 0),
-                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        padding: const EdgeInsets.symmetric(vertical: 9),
                         decoration: BoxDecoration(
                           color: selected ? AppColors.tealBg : AppColors.grey6,
                           border: Border.all(color: selected ? AppColors.teal : AppColors.grey4, width: 2),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Center(child: Text(opt, style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: selected ? AppColors.teal : AppColors.grey2))),
+                        child: Center(child: Text(opt, style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: selected ? AppColors.teal : AppColors.grey2))),
                       ),
                     ),
                   );
@@ -557,11 +577,11 @@ class _KYCFlowState extends State<KYCFlow> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(14)),
-          child: Text('By continuing you confirm all information provided is accurate. Providing false information is a criminal offence and will result in immediate account closure.', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.grey3, height: 1.5)),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(12)),
+          child: Text('By continuing you confirm all information is accurate. Providing false information is a criminal offence.', style: GoogleFonts.dmSans(fontSize: 10, color: AppColors.grey3, height: 1.4)),
         ),
       ],
     );

@@ -22,11 +22,20 @@ class AccountActivatedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topPad = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
+      body: Column(
+        children: [
+          Container(
+            color: AppColors.white,
+            padding: EdgeInsets.fromLTRB(16, topPad, 16, 0),
+            child: Center(
+              child: Image.asset('assets/images/Logo2.png', height: 72),
+            ),
+          ),
+          Expanded(child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
           child: Column(
             children: [
               Expanded(
@@ -101,7 +110,8 @@ class AccountActivatedScreen extends StatelessWidget {
               TealButton(text: 'Go to My Account →', onTap: onDone),
             ],
           ),
-        ),
+          )),
+        ],
       ),
     );
   }

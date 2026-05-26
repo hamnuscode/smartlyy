@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common/app_card.dart';
-import '../../widgets/common/bottom_nav_bar.dart';
 
 class ProfileScreen extends StatefulWidget {
   final Function(String) onNav;
@@ -27,23 +26,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Container(
             color: AppColors.white,
-            padding: EdgeInsets.fromLTRB(16, top + 8, 16, 10),
+            padding: EdgeInsets.fromLTRB(16, top, 16, 0),
             child: Row(
               children: [
-                GestureDetector(
-                  onTap: () => widget.onNav('home'),
-                  child: Container(
-                    width: 34, height: 34,
-                    decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(11)),
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.arrow_back_ios_new_rounded, size: 15, color: AppColors.grey2),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text('Profile', style: GoogleFonts.dmSans(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.black, letterSpacing: -0.4)),
+                Image.asset('assets/images/Logo2.png', height: 90, fit: BoxFit.contain),
                 const Spacer(),
-                Image.asset('assets/images/IconLogo.png', width: 34, height: 34, fit: BoxFit.contain),
-                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => widget.onNav('notifications'),
                   child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: const Icon(Icons.notifications_outlined, size: 18, color: AppColors.grey1)),
@@ -204,13 +191,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 8),
                   Center(child: Text('Smartlyy v2.4.1 · FCA Authorised', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.grey4))),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 92),
                 ],
               ),
             ),
           ),
-
-          BottomNavBar(active: NavTab.home, onChanged: (t) => widget.onNav(t.name)),
         ],
       ),
     );

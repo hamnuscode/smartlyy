@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/common/back_header.dart';
 import '../../widgets/common/bottom_action_bar.dart';
 import '../../widgets/common/teal_button.dart';
 import '../../widgets/common/progress_bar_widget.dart';
@@ -24,7 +23,19 @@ class _FreelancerUnlockScreenState extends State<FreelancerUnlockScreen> {
   String? _income;
   final Set<String> _platforms = {};
 
-  static const _steps = ['Eligibility', 'Documents', 'Income', 'Submit'];
+  static const _steps  = ['Eligibility', 'Documents', 'Income', 'Submit'];
+  static const _titles = [
+    'Are you eligible?',
+    'Upload documents',
+    'Income & platforms',
+    'Review & submit',
+  ];
+  static const _subs = [
+    'USD · GBP · EUR named accounts',
+    'Our banking partner requires verification',
+    'For compliance purposes',
+    'Check your application before sending',
+  ];
 
   static const _docOptions = [
     {'id': 'upwork',   'icon': '🟢', 'label': 'Upwork/Fiverr profile screenshot', 'sub': 'Show your name + earnings'},
@@ -52,24 +63,52 @@ class _FreelancerUnlockScreenState extends State<FreelancerUnlockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final topPad = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
         children: [
-          BackHeader(
-            title: 'Unlock Account Details',
-            subtitle: 'USD · GBP · EUR named accounts',
-            onBack: _step > 0 ? () => setState(() => _step--) : widget.onBack,
+          Container(
+            color: AppColors.white,
+            padding: EdgeInsets.fromLTRB(16, topPad, 16, 0),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: _step > 0 ? () => setState(() => _step--) : widget.onBack,
+                  child: Container(
+                    width: 36, height: 36,
+                    decoration: BoxDecoration(color: AppColors.grey6, borderRadius: BorderRadius.circular(10)),
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.arrow_back_ios_new_rounded, size: 15, color: AppColors.black),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Image.asset('assets/images/Logo2.png', height: 72),
+                  ),
+                ),
+                const SizedBox(width: 36),
+              ],
+            ),
           ),
           Container(
             color: AppColors.white,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
             child: ProgressBarWidget(steps: _steps, current: _step),
           ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: _buildStep(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_titles[_step], style: GoogleFonts.dmSans(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.black)),
+                  const SizedBox(height: 4),
+                  Text(_subs[_step], style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.grey3)),
+                  const SizedBox(height: 24),
+                  _buildStep(),
+                ],
+              ),
             ),
           ),
           BottomActionBar(

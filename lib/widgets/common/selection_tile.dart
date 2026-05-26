@@ -26,8 +26,8 @@ class SelectionTile extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        margin: const EdgeInsets.only(bottom: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? AppColors.tealBg : AppColors.white,
           border: Border.all(
@@ -39,7 +39,7 @@ class SelectionTile extends StatelessWidget {
         child: Row(
           children: [
             if (icon != null) ...[
-              Text(icon!, style: const TextStyle(fontSize: 26)),
+              Text(icon!, style: const TextStyle(fontSize: 22)),
               const SizedBox(width: 12),
             ],
             Expanded(
@@ -49,7 +49,7 @@ class SelectionTile extends StatelessWidget {
                   Text(
                     label,
                     style: GoogleFonts.dmSans(
-                      fontSize: 15,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.black,
                     ),

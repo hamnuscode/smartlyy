@@ -22,6 +22,7 @@ import 'screens/notifications/notifications_screen.dart';
 import 'screens/freelancer/freelancer_unlock_screen.dart';
 import 'screens/freelancer/freelancer_pending_screen.dart';
 import 'screens/send/send_flow_screen.dart';
+import 'widgets/common/bottom_nav_bar.dart';
 
 // Status bar brightness signal — set by screens with coloured backgrounds
 final statusBarLight = ValueNotifier<bool>(true);
@@ -303,6 +304,8 @@ class _AppRoot extends StatefulWidget {
 class _AppRootState extends State<_AppRoot> {
   AppScreen _screen = AppScreen.splash;
   int _dir = 1; // 1=forward/right-to-left, -1=backward/left-to-right
+  bool _navCollapsed = false;
+  double _lastScrollOffset = 0;
 
   static const _order = [
     AppScreen.splash, AppScreen.carousel, AppScreen.welcome,
@@ -315,12 +318,41 @@ class _AppRootState extends State<_AppRoot> {
 
   static const _lightScreens = {AppScreen.splash, AppScreen.welcome};
 
+  NavTab? get _activeTab {
+    switch (_screen) {
+      case AppScreen.home:     return NavTab.home;
+      case AppScreen.wallet:   return NavTab.wallet;
+      case AppScreen.send:     return NavTab.send;
+      case AppScreen.cards:    return NavTab.cards;
+      case AppScreen.insights: return NavTab.insights;
+      default:                 return null;
+    }
+  }
+
+  bool _handleScroll(ScrollNotification notif) {
+    if (notif is ScrollUpdateNotification) {
+      final delta = notif.scrollDelta ?? 0;
+      final pixels = notif.metrics.pixels;
+      if (pixels <= 8) {
+        if (_navCollapsed) setState(() => _navCollapsed = false);
+      } else if (delta > 8) {
+        if (!_navCollapsed) setState(() => _navCollapsed = true);
+      } else if (delta < -6) {
+        if (_navCollapsed) setState(() => _navCollapsed = false);
+      }
+      _lastScrollOffset = pixels;
+    }
+    return false;
+  }
+
   void _nav(AppScreen s) {
     final ci = _order.indexOf(_screen);
     final ni = _order.indexOf(s);
+    _lastScrollOffset = 0;
     setState(() {
       _dir = ni >= ci ? 1 : -1;
       _screen = s;
+      _navCollapsed = false;
     });
     statusBarLight.value = _lightScreens.contains(s);
   }
@@ -340,32 +372,55 @@ class _AppRootState extends State<_AppRoot> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 340),
-      transitionBuilder: (child, animation) {
-        final entering = child.key == ValueKey(_screen);
-        final d = _dir.toDouble();
-        if (entering) {
-          return SlideTransition(
-            position: Tween<Offset>(begin: Offset(d, 0), end: Offset.zero)
-                .animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-            child: child,
-          );
-        }
-        return SlideTransition(
-          position: Tween<Offset>(begin: Offset(-d * 0.22, 0), end: Offset.zero)
-              .animate(CurvedAnimation(parent: animation, curve: Curves.easeInCubic)),
-          child: FadeTransition(
-            opacity: Tween<double>(begin: 0.4, end: 1.0).animate(animation),
-            child: child,
-          ),
-        );
-      },
-      layoutBuilder: (cur, prev) => Stack(
+    final bottomPad = MediaQuery.of(context).padding.bottom;
+    final tab = _activeTab;
+    return NotificationListener<ScrollNotification>(
+      onNotification: _handleScroll,
+      child: Stack(
         fit: StackFit.expand,
-        children: [...prev, if (cur != null) cur],
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 340),
+            transitionBuilder: (child, animation) {
+              final entering = child.key == ValueKey(_screen);
+              final d = _dir.toDouble();
+              if (entering) {
+                return SlideTransition(
+                  position: Tween<Offset>(begin: Offset(d, 0), end: Offset.zero)
+                      .animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+                  child: child,
+                );
+              }
+              return SlideTransition(
+                position: Tween<Offset>(begin: Offset(-d * 0.22, 0), end: Offset.zero)
+                    .animate(CurvedAnimation(parent: animation, curve: Curves.easeInCubic)),
+                child: FadeTransition(
+                  opacity: Tween<double>(begin: 0.4, end: 1.0).animate(animation),
+                  child: child,
+                ),
+              );
+            },
+            layoutBuilder: (cur, prev) => Stack(
+              fit: StackFit.expand,
+              children: [...prev, if (cur != null) cur],
+            ),
+            child: KeyedSubtree(key: ValueKey(_screen), child: _buildScreen()),
+          ),
+          if (tab != null)
+            Positioned(
+              bottom: bottomPad + 16,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: GlassNavBar(
+                  active: tab,
+                  collapsed: _navCollapsed,
+                  onChanged: (t) => _navByName(t.name),
+                ),
+              ),
+            ),
+        ],
       ),
-      child: KeyedSubtree(key: ValueKey(_screen), child: _buildScreen()),
     );
   }
 

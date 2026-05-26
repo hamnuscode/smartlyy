@@ -289,14 +289,16 @@ class _CarouselScreenState extends State<CarouselScreen> {
             SafeArea(
               child: Column(
                 children: [
-                  // Skip button
+                  // Top bar: logo left, skip right
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+                    padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        Image.asset('assets/images/Logo2.png', height: 90, fit: BoxFit.contain,
+                          color: Colors.white, colorBlendMode: BlendMode.srcIn),
                         GestureDetector(
-                          onTap: () => setState(() => _slide = _slides.length - 1),
+                          onTap: widget.onCreate,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Text(
@@ -398,53 +400,25 @@ class _CarouselScreenState extends State<CarouselScreen> {
                             ),
                           )
                         else
-                          Row(
-                            children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: widget.onCreate,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 15),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.white,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      'Create Account',
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.teal,
-                                      ),
-                                    ),
-                                  ),
+                          GestureDetector(
+                            onTap: widget.onCreate,
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                'Get Started →',
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.teal,
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: widget.onLogin,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 15),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.15),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: Colors.white.withOpacity(0.25)),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      'Log In',
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                       ],
                     ),
